@@ -106,7 +106,7 @@ def txt_diff(before_path, after_path, out_before="diff_before.html", out_after="
         with open(out_after, 'w', encoding='utf-8') as f:
             f.write("".join(html_after))
 
-        print(f"[SUCCESS] Đã lưu 2 file HTML.")
+        print(f"[SUCCESS] Đã lưu 2 file HTML vào thư mục test_results/.")
     except Exception as e:
         print(f"[ERROR] Lỗi khi diff TXT: {e}", file=sys.stderr)
 
@@ -143,7 +143,7 @@ def pdf_diff(before_path, after_path, out_before="diff_before.pdf", out_after="d
                     })
                     
                     # Cạo sạch mọi loại khoảng trắng và ký tự tàng hình (Zero-width)
-                    clean = re.sub(r'\s+|[\u200b\u200c\u200d\ufeff\xad]', '', raw_text)
+                    clean = re.sub(r'[\s\u200b\u200c\u200d\ufeff\xad]+', '', raw_text)
                     # Đồng nhất bảng mã và đập về chữ thường
                     clean = unicodedata.normalize('NFKC', clean).lower()
                     
@@ -177,17 +177,28 @@ def pdf_diff(before_path, after_path, out_before="diff_before.pdf", out_after="d
         for idx in highlight_before_idx:
             item = words_before[idx]
             page = doc_before[item["page"]]
-            annot = page.add_highlight_annot(item["rect"])
-            annot.set_colors(stroke=(1, 0, 0))
-            annot.update()
+            shape = page.new_shape()
+            shape.draw_rect(item["rect"])
+            shape.finish(
+                color=None,
+                fill=(1, 0, 0),
+                fill_opacity=0.25
+            )
+            shape.commit()
 
         # Tô màu tập trung 1 lần cho bản mới (Xanh)
         for idx in highlight_after_idx:
             item = words_after[idx]
             page = doc_after[item["page"]]
-            annot = page.add_highlight_annot(item["rect"])
-            annot.set_colors(stroke=(0, 1, 0))
-            annot.update()
+            shape = page.new_shape()
+            shape.draw_rect(item["rect"])
+            shape.finish(
+                color=None,
+                fill=(0, 1, 0),
+                fill_opacity=0.25
+            )
+            shape.commit()
+
 
         doc_before.save(out_before)
         doc_after.save(out_after)
