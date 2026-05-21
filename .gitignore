@@ -1,0 +1,5 @@
+build/
+diff.spec
+.venv
+test_results/
+dist/
